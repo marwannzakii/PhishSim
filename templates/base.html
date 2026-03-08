@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}PhishSim{% endblock %} — Phishing Simulator</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎣</text></svg>">
+    {% block head %}{% endblock %}
+</head>
+<body>
+    {% block body %}
+    <div class="app-layout">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <div class="brand-icon">🎣</div>
+                <div>
+                    <h1>PhishSim</h1>
+                    <div class="brand-tag">Attack Simulator</div>
+                </div>
+            </div>
+            <nav class="sidebar-nav">
+                <div class="nav-section">
+                    <div class="nav-section-title">Main</div>
+                    <a href="{{ url_for('campaigns.dashboard') }}" class="nav-item {% if request.endpoint == 'campaigns.dashboard' %}active{% endif %}">
+                        <span class="nav-icon">📊</span> Dashboard
+                    </a>
+                    <a href="{{ url_for('campaigns.list_campaigns') }}" class="nav-item {% if request.endpoint and 'campaigns' in request.endpoint and request.endpoint != 'campaigns.dashboard' %}active{% endif %}">
+                        <span class="nav-icon">🚀</span> Campaigns
+                    </a>
+                </div>
+                <div class="nav-section">
+                    <div class="nav-section-title">Setup</div>
+                    <a href="{{ url_for('email_templates.list_templates') }}" class="nav-item {% if request.endpoint and 'email_templates' in request.endpoint %}active{% endif %}">
+                        <span class="nav-icon">✉️</span> Email Templates
+                    </a>
+                    <a href="{{ url_for('landing.list_pages') }}" class="nav-item {% if request.endpoint and 'landing' in request.endpoint %}active{% endif %}">
+                        <span class="nav-icon">🌐</span> Landing Pages
+                    </a>
+                    <a href="{{ url_for('targets.list_groups') }}" class="nav-item {% if request.endpoint and 'targets' in request.endpoint %}active{% endif %}">
+                        <span class="nav-icon">🎯</span> Targets
+                    </a>
+                </div>
+            </nav>
+            <div class="sidebar-footer">
+                <a href="{{ url_for('auth.logout') }}" class="nav-item">
+                    <span class="nav-icon">🚪</span> Logout
+                </a>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="topbar">
+                <div class="topbar-title">{% block topbar_title %}Dashboard{% endblock %}</div>
+                <div class="topbar-actions">
+                    <span style="font-size: 13px; color: var(--text-muted);">⚡ PhishSim v1.0</span>
+                </div>
+            </div>
+            <div class="page-content">
+                <!-- Flash Messages -->
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        {% for category, message in messages %}
+                            <div class="alert alert-{{ category }}">
+                                {{ message }}
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                {% endwith %}
+                
+                {% block content %}{% endblock %}
+            </div>
+        </main>
+    </div>
+    {% endblock %}
+    
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

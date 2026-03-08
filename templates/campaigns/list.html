@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+
+{% block title %}Campaigns{% endblock %}
+{% block topbar_title %}Campaigns{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>🚀 Campaigns</h1>
+        <p class="page-subtitle">Manage your phishing simulation campaigns</p>
+    </div>
+    <a href="{{ url_for('campaigns.create_campaign') }}" class="btn btn-primary">+ New Campaign</a>
+</div>
+
+<div class="card">
+    <div class="card-body" style="padding: 0;">
+        {% if campaigns %}
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Status</th>
+                    <th>Template</th>
+                    <th>Targets</th>
+                    <th>Progress</th>
+                    <th>Created</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for campaign in campaigns %}
+                <tr>
+                    <td>
+                        <a href="{{ url_for('campaigns.view_campaign', campaign_id=campaign.id) }}" style="color: var(--text-primary); font-weight: 600;">
+                            {{ campaign.name }}
+                        </a>
+                    </td>
+                    <td><span class="badge badge-{{ campaign.status }}">{{ campaign.status | upper }}</span></td>
+                    <td>{{ campaign.email_template.name if campaign.email_template else '—' }}</td>
+                    <td>{{ campaign.stats.total }}</td>
+                    <td>
+                        {% set stats = campaign.stats %}
+                        <div style="font-size: 12px; color: var(--text-muted);">
+                            📧{{ stats.sent }} · 📬{{ stats.opened }} · 👆{{ stats.clicked }} · 🔑{{ stats.submitted }}
+                        </div>
+                    </td>
+                    <td>{{ campaign.created_at.strftime('%b %d, %Y') }}</td>
+                    <td>
+                        <div class="actions-row">
+                            <a href="{{ url_for('campaigns.view_campaign', campaign_id=campaign.id) }}" class="btn btn-secondary btn-sm">View</a>
+                            <form method="POST" action="{{ url_for('campaigns.delete_campaign', campaign_id=campaign.id) }}" style="display:inline;" onsubmit="return confirm('Delete this campaign?')">
+                                <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div class="empty-state">
+            <div class="empty-icon">🚀</div>
+            <h3>No campaigns yet</h3>
+            <p>Create your first phishing simulation campaign.</p>
+            <a href="{{ url_for('campaigns.create_campaign') }}" class="btn btn-primary">Create Campaign</a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

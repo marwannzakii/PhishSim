@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+
+{% block title %}Template Library{% endblock %}
+{% block topbar_title %}Template Library{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>📦 Template Library</h1>
+        <p class="page-subtitle">Pre-built phishing templates — one click to deploy both email + landing page</p>
+    </div>
+    <a href="{{ url_for('email_templates.list_templates') }}" class="btn btn-secondary">← Back to Templates</a>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 20px;">
+    {% for preset in library %}
+    <div class="card fade-in" style="transition: all 0.3s ease;">
+        <div class="card-header">
+            <div>
+                <h2 style="font-size: 15px;">{{ preset.name }}</h2>
+                <span style="font-size: 12px; color: var(--text-muted);">{{ preset.category }}</span>
+            </div>
+        </div>
+        <div class="card-body">
+            <div style="margin-bottom: 16px;">
+                <div style="font-size: 12px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px;">✉️ Email Subject</div>
+                <div style="font-size: 13px; color: var(--text-secondary); background: var(--bg-input); padding: 8px 12px; border-radius: 6px;">
+                    {{ preset.email.subject }}
+                </div>
+            </div>
+            <div style="margin-bottom: 16px;">
+                <div style="font-size: 12px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px;">🌐 Landing Page</div>
+                <div style="font-size: 13px; color: var(--text-secondary);">
+                    {{ preset.landing_page.name }}
+                </div>
+            </div>
+            <div style="display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--text-muted); margin-bottom: 16px;">
+                <span class="badge badge-active">✉️ Email</span>
+                <span>+</span>
+                <span class="badge badge-completed">🌐 Landing Page</span>
+                <span>= Auto-created</span>
+            </div>
+            <form method="POST" action="{{ url_for('email_templates.use_preset', preset_id=preset.id) }}">
+                <button type="submit" class="btn btn-primary" style="width: 100%; justify-content: center;">
+                    ⚡ Use This Template
+                </button>
+            </form>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

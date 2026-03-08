@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+
+{% block title %}Create Campaign{% endblock %}
+{% block topbar_title %}Create Campaign{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>🚀 Create Campaign</h1>
+        <p class="page-subtitle">Set up a new phishing simulation campaign</p>
+    </div>
+    <a href="{{ url_for('campaigns.list_campaigns') }}" class="btn btn-secondary">← Back</a>
+</div>
+
+<form method="POST" action="{{ url_for('campaigns.create_campaign') }}">
+    <div class="grid-2">
+        <!-- Campaign Details -->
+        <div class="card">
+            <div class="card-header">
+                <h2>📝 Campaign Details</h2>
+            </div>
+            <div class="card-body">
+                <div class="form-group">
+                    <label class="form-label" for="name">Campaign Name</label>
+                    <input type="text" id="name" name="name" class="form-control" placeholder="e.g., Q1 Security Awareness Test" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="email_template_id">Email Template</label>
+                    <select id="email_template_id" name="email_template_id" class="form-control">
+                        <option value="">— Select Template —</option>
+                        {% for t in templates %}
+                        <option value="{{ t.id }}">{{ t.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="landing_page_id">Landing Page</label>
+                    <select id="landing_page_id" name="landing_page_id" class="form-control">
+                        <option value="">— Select Landing Page —</option>
+                        {% for p in landing_pages %}
+                        <option value="{{ p.id }}">{{ p.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="target_group_id">Target Group</label>
+                    <select id="target_group_id" name="target_group_id" class="form-control">
+                        <option value="">— Select Group —</option>
+                        {% for g in groups %}
+                        <option value="{{ g.id }}">{{ g.name }} ({{ g.targets | length }} targets)</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <!-- SMTP Settings -->
+        <div class="card">
+            <div class="card-header">
+                <h2>📨 SMTP Settings</h2>
+            </div>
+            <div class="card-body">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label" for="smtp_host">SMTP Host</label>
+                        <input type="text" id="smtp_host" name="smtp_host" class="form-control" value="smtp.gmail.com">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="smtp_port">SMTP Port</label>
+                        <input type="number" id="smtp_port" name="smtp_port" class="form-control" value="587">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="smtp_username">SMTP Username</label>
+                    <input type="text" id="smtp_username" name="smtp_username" class="form-control" placeholder="your-email@gmail.com">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="smtp_password">SMTP Password / App Password</label>
+                    <input type="password" id="smtp_password" name="smtp_password" class="form-control" placeholder="••••••••">
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label" for="from_email">From Email</label>
+                        <input type="email" id="from_email" name="from_email" class="form-control" placeholder="noreply@company.com">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="from_name">From Name</label>
+                        <input type="text" id="from_name" name="from_name" class="form-control" placeholder="IT Department">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div style="margin-top: 24px; display: flex; gap: 12px; justify-content: flex-end;">
+        <a href="{{ url_for('campaigns.list_campaigns') }}" class="btn btn-secondary">Cancel</a>
+        <button type="submit" class="btn btn-primary">Create Campaign</button>
+    </div>
+</form>
+{% endblock %}

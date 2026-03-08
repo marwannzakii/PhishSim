@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+
+{% block title %}{{ 'Edit' if page else 'Create' }} Landing Page{% endblock %}
+{% block topbar_title %}{{ 'Edit' if page else 'Create' }} Landing Page{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>🌐 {{ 'Edit' if page else 'Create' }} Landing Page</h1>
+        <p class="page-subtitle">Design the fake login page. Use <code style="background: var(--bg-input); padding: 2px 6px; border-radius: 4px; font-size: 12px;">{{ '{{submit_url}}' }}</code> as the form action URL.</p>
+    </div>
+    <a href="{{ url_for('landing.list_pages') }}" class="btn btn-secondary">← Back</a>
+</div>
+
+<form method="POST">
+    <div class="grid-2">
+        <div>
+            <div class="card" style="margin-bottom: 20px;">
+                <div class="card-header"><h2>📝 Page Settings</h2></div>
+                <div class="card-body">
+                    <div class="form-group">
+                        <label class="form-label">Page Name</label>
+                        <input type="text" name="name" class="form-control" value="{{ page.name if page else '' }}" placeholder="e.g., Microsoft 365 Login" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Redirect URL (after capture)</label>
+                        <input type="url" name="redirect_url" class="form-control" value="{{ page.redirect_url if page else '' }}" placeholder="https://login.microsoftonline.com (leave blank for awareness page)">
+                    </div>
+                    <div class="form-group">
+                        <div class="toggle-wrapper">
+                            <input type="checkbox" name="capture_credentials" class="toggle" id="capture_creds" {{ 'checked' if (page and page.capture_credentials) or not page else '' }}>
+                            <label for="capture_creds" style="font-size: 14px;">Capture submitted credentials</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-header"><h2>🖊️ HTML Content</h2></div>
+                <div class="card-body">
+                    <textarea name="html_content" id="html_content" class="code-editor" style="min-height: 350px;" placeholder="Enter landing page HTML...">{{ page.html_content if page else default_html }}</textarea>
+                </div>
+            </div>
+        </div>
+        <div>
+            <div class="card" style="position: sticky; top: 84px;">
+                <div class="card-header">
+                    <h2>👁️ Preview</h2>
+                    <button type="button" class="btn btn-secondary btn-sm" onclick="updateLandingPreview()">Refresh</button>
+                </div>
+                <div class="card-body">
+                    <iframe id="landingPreview" style="width: 100%; height: 400px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: white;"></iframe>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div style="margin-top: 24px; display: flex; gap: 12px; justify-content: flex-end;">
+        <a href="{{ url_for('landing.list_pages') }}" class="btn btn-secondary">Cancel</a>
+        <button type="submit" class="btn btn-primary">{{ 'Update' if page else 'Create' }} Landing Page</button>
+    </div>
+</form>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function updateLandingPreview() {
+    const html = document.getElementById('html_content').value;
+    const iframe = document.getElementById('landingPreview');
+    const doc = iframe.contentDocument || iframe.contentWindow.document;
+    doc.open();
+    doc.write(html);
+    doc.close();
+}
+
+{% if page %}
+document.addEventListener('DOMContentLoaded', updateLandingPreview);
+{% endif %}
+</script>
+{% endblock %}

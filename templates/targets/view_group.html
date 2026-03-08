@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+
+{% block title %}{{ group.name }}{% endblock %}
+{% block topbar_title %}Target Group{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>🎯 {{ group.name }}</h1>
+        <p class="page-subtitle">{{ group.targets | length }} targets</p>
+    </div>
+    <a href="{{ url_for('targets.list_groups') }}" class="btn btn-secondary">← Back</a>
+</div>
+
+<div class="grid-2">
+    <!-- Add Target Form -->
+    <div class="card">
+        <div class="card-header"><h2>➕ Add Target</h2></div>
+        <div class="card-body">
+            <form method="POST" action="{{ url_for('targets.add_target', group_id=group.id) }}">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">First Name</label>
+                        <input type="text" name="first_name" class="form-control" placeholder="John">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Last Name</label>
+                        <input type="text" name="last_name" class="form-control" placeholder="Doe">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Email</label>
+                    <input type="email" name="email" class="form-control" placeholder="john.doe@company.com" required>
+                </div>
+                <button type="submit" class="btn btn-primary">Add Target</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Import CSV -->
+    <div class="card">
+        <div class="card-header"><h2>📁 Import from CSV</h2></div>
+        <div class="card-body">
+            <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 16px;">
+                Upload a CSV file with columns: <code style="background: var(--bg-input); padding: 2px 6px; border-radius: 4px;">email</code>, <code style="background: var(--bg-input); padding: 2px 6px; border-radius: 4px;">first_name</code>, <code style="background: var(--bg-input); padding: 2px 6px; border-radius: 4px;">last_name</code>
+            </p>
+            <form method="POST" action="{{ url_for('targets.import_csv', group_id=group.id) }}" enctype="multipart/form-data">
+                <div class="form-group">
+                    <input type="file" name="csv_file" accept=".csv" class="form-control" required>
+                </div>
+                <button type="submit" class="btn btn-success">Import CSV</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Targets List -->
+<div class="card" style="margin-top: 24px;">
+    <div class="card-header">
+        <h2>📋 Targets</h2>
+    </div>
+    <div class="card-body" style="padding: 0;">
+        {% if group.targets %}
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for target in group.targets %}
+                <tr>
+                    <td style="color: var(--text-primary);">{{ target.first_name }} {{ target.last_name }}</td>
+                    <td>{{ target.email }}</td>
+                    <td>
+                        <form method="POST" action="{{ url_for('targets.delete_target', group_id=group.id, target_id=target.id) }}" style="display:inline;">
+                            <button type="submit" class="btn btn-danger btn-sm">Remove</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div class="empty-state">
+            <div class="empty-icon">📋</div>
+            <h3>No targets in this group</h3>
+            <p>Add targets manually or import from CSV.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

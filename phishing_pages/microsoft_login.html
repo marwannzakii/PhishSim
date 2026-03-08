@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign in to your account</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f2f2f2;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+        }
+        .login-container {
+            background: white;
+            width: 440px;
+            padding: 44px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+        }
+        .logo {
+            font-size: 22px;
+            font-weight: 600;
+            color: #1a1a1a;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .logo img {
+            width: 24px;
+            height: 24px;
+        }
+        h1 {
+            font-size: 24px;
+            font-weight: 300;
+            color: #1b1b1b;
+            margin-bottom: 24px;
+        }
+        .form-group {
+            margin-bottom: 16px;
+        }
+        input[type="email"],
+        input[type="password"],
+        input[type="text"] {
+            width: 100%;
+            padding: 10px 10px;
+            border: none;
+            border-bottom: 1px solid #666;
+            font-size: 15px;
+            font-family: inherit;
+            outline: none;
+            background: transparent;
+            color: #1b1b1b;
+        }
+        input:focus {
+            border-bottom-color: #0067b8;
+            border-bottom-width: 2px;
+        }
+        input::placeholder {
+            color: #666;
+        }
+        .forgot-link {
+            display: block;
+            color: #0067b8;
+            font-size: 13px;
+            text-decoration: none;
+            margin: 8px 0 16px;
+        }
+        .forgot-link:hover {
+            text-decoration: underline;
+        }
+        .submit-btn {
+            background: #0067b8;
+            color: white;
+            border: none;
+            padding: 10px 40px;
+            font-size: 15px;
+            cursor: pointer;
+            font-family: inherit;
+            float: right;
+        }
+        .submit-btn:hover {
+            background: #005da6;
+        }
+        .footer-text {
+            clear: both;
+            padding-top: 24px;
+            font-size: 13px;
+            color: #666;
+        }
+        .footer-text a {
+            color: #0067b8;
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <div class="logo">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><rect width="11" height="11" fill="#f25022"/><rect x="13" width="11" height="11" fill="#7fba00"/><rect y="13" width="11" height="11" fill="#00a4ef"/><rect x="13" y="13" width="11" height="11" fill="#ffb900"/></svg>
+            Microsoft
+        </div>
+        <h1>Sign in</h1>
+        <form action="{{submit_url}}" method="POST">
+            <div class="form-group">
+                <input type="text" name="username" placeholder="Email, phone, or Skype" required autofocus>
+            </div>
+            <div class="form-group">
+                <input type="password" name="password" placeholder="Password" required>
+            </div>
+            <a href="#" class="forgot-link">Forgot password?</a>
+            <a href="#" class="forgot-link">No account? Create one!</a>
+            <button type="submit" class="submit-btn">Sign in</button>
+        </form>
+        <p class="footer-text">
+            <a href="#">Terms of Use</a> · <a href="#">Privacy & Cookies</a>
+        </p>
+    </div>
+</body>
+</html>

@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block title %}Email Templates{% endblock %}
+{% block topbar_title %}Email Templates{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>✉️ Email Templates</h1>
+        <p class="page-subtitle">Create and manage phishing email templates</p>
+    </div>
+    <div class="actions-row">
+        <a href="{{ url_for('email_templates.template_library') }}" class="btn btn-success">📦 Template Library</a>
+        <a href="{{ url_for('email_templates.create_template') }}" class="btn btn-primary">+ New Template</a>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body" style="padding: 0;">
+        {% if templates %}
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Subject</th>
+                    <th>Created</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for t in templates %}
+                <tr>
+                    <td style="color: var(--text-primary); font-weight: 600;">{{ t.name }}</td>
+                    <td>{{ t.subject }}</td>
+                    <td>{{ t.created_at.strftime('%b %d, %Y') }}</td>
+                    <td>
+                        <div class="actions-row">
+                            <a href="{{ url_for('email_templates.edit_template', template_id=t.id) }}" class="btn btn-secondary btn-sm">Edit</a>
+                            <form method="POST" action="{{ url_for('email_templates.delete_template', template_id=t.id) }}" style="display:inline;" onsubmit="return confirm('Delete this template?')">
+                                <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div class="empty-state">
+            <div class="empty-icon">✉️</div>
+            <h3>No templates yet</h3>
+            <p>Create an email template to use in your campaigns.</p>
+            <a href="{{ url_for('email_templates.create_template') }}" class="btn btn-primary">Create Template</a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

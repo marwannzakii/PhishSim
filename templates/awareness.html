@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Security Awareness</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap');
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #0f172a, #1e293b);
+            color: #e2e8f0;
+            padding: 20px;
+        }
+        
+        .awareness-card {
+            background: rgba(30, 41, 59, 0.8);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(99, 102, 241, 0.2);
+            border-radius: 20px;
+            padding: 48px;
+            max-width: 600px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            animation: fadeIn 0.6s ease-out;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .warning-icon {
+            font-size: 64px;
+            margin-bottom: 20px;
+            animation: pulse 2s ease-in-out infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+        
+        h1 {
+            font-size: 28px;
+            font-weight: 800;
+            margin-bottom: 12px;
+            background: linear-gradient(135deg, #f59e0b, #ef4444);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .subtitle {
+            font-size: 16px;
+            color: #94a3b8;
+            margin-bottom: 32px;
+            line-height: 1.6;
+        }
+        
+        .info-box {
+            background: rgba(99, 102, 241, 0.1);
+            border: 1px solid rgba(99, 102, 241, 0.2);
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 24px;
+            text-align: left;
+        }
+        
+        .info-box h3 {
+            font-size: 15px;
+            font-weight: 700;
+            margin-bottom: 12px;
+            color: #818cf8;
+        }
+        
+        .red-flags {
+            list-style: none;
+            text-align: left;
+        }
+        
+        .red-flags li {
+            padding: 8px 0;
+            font-size: 14px;
+            color: #cbd5e1;
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            line-height: 1.5;
+        }
+        
+        .red-flags li::before {
+            content: '🚩';
+            flex-shrink: 0;
+        }
+        
+        .tips {
+            list-style: none;
+            text-align: left;
+        }
+        
+        .tips li {
+            padding: 8px 0;
+            font-size: 14px;
+            color: #cbd5e1;
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            line-height: 1.5;
+        }
+        
+        .tips li::before {
+            content: '✅';
+            flex-shrink: 0;
+        }
+        
+        .footer-note {
+            margin-top: 24px;
+            font-size: 12px;
+            color: #64748b;
+            line-height: 1.6;
+        }
+        
+        .safe-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(16, 185, 129, 0.12);
+            color: #10b981;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            margin-top: 16px;
+        }
+    </style>
+</head>
+<body>
+    <div class="awareness-card">
+        <div class="warning-icon">⚠️</div>
+        <h1>This Was a Phishing Simulation</h1>
+        <p class="subtitle">
+            You just submitted your credentials to a simulated phishing page. 
+            Don't worry — this was a <strong>security awareness exercise</strong>. 
+            Your data has been securely recorded for training purposes only.
+        </p>
+        
+        <div class="info-box">
+            <h3>🚩 Red Flags You Should Have Noticed</h3>
+            <ul class="red-flags">
+                <li>The URL didn't match the official website domain</li>
+                <li>The email may have created a false sense of urgency</li>
+                <li>The login page was hosted on an unfamiliar server</li>
+                <li>The email sender address may have been spoofed or unusual</li>
+                <li>No legitimate service asks you to re-enter credentials via email</li>
+            </ul>
+        </div>
+        
+        <div class="info-box">
+            <h3>💡 How to Protect Yourself</h3>
+            <ul class="tips">
+                <li>Always check the URL bar before entering credentials</li>
+                <li>Look for HTTPS and a valid certificate on login pages</li>
+                <li>Hover over links in emails before clicking them</li>
+                <li>When in doubt, navigate directly to the website instead of clicking links</li>
+                <li>Enable multi-factor authentication (MFA) on all accounts</li>
+                <li>Report suspicious emails to your IT/security team</li>
+            </ul>
+        </div>
+        
+        <div class="safe-badge">🔒 Your credentials are safe — this was only a test</div>
+        
+        <p class="footer-note">
+            This simulation was conducted as part of an authorized security awareness program 
+            using PhishSim. If you have questions, please contact your security team.
+        </p>
+    </div>
+</body>
+</html>

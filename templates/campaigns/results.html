@@ -1,0 +1,220 @@
+{% extends "base.html" %}
+
+{% block title %}{{ campaign.name }}{% endblock %}
+{% block topbar_title %}Campaign Results{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>{{ campaign.name }}</h1>
+        <p class="page-subtitle">
+            <span class="badge badge-{{ campaign.status }}">{{ campaign.status | upper }}</span>
+            · Created {{ campaign.created_at.strftime('%b %d, %Y at %H:%M') }}
+            {% if campaign.launched_at %}· Launched {{ campaign.launched_at.strftime('%b %d, %Y at %H:%M') }}{% endif %}
+        </p>
+    </div>
+    <div class="actions-row">
+        {% if campaign.status == 'draft' %}
+        <form method="POST" action="{{ url_for('campaigns.launch_campaign', campaign_id=campaign.id) }}" style="display:inline;" onsubmit="return confirm('Launch this campaign? Phishing emails will be sent to all targets.')">
+            <button type="submit" class="btn btn-success">🚀 Launch Campaign</button>
+        </form>
+        {% elif campaign.status == 'active' %}
+        <form method="POST" action="{{ url_for('campaigns.complete_campaign', campaign_id=campaign.id) }}" style="display:inline;">
+            <button type="submit" class="btn btn-secondary">✅ Mark Complete</button>
+        </form>
+        {% endif %}
+        <a href="{{ url_for('campaigns.list_campaigns') }}" class="btn btn-secondary">← Back</a>
+    </div>
+</div>
+
+<!-- Stats Cards -->
+{% set stats = campaign.stats %}
+<div class="stats-grid">
+    <div class="stat-card fade-in fade-in-delay-1">
+        <div class="stat-icon blue">📧</div>
+        <div class="stat-value">{{ stats.sent }}</div>
+        <div class="stat-label">Emails Sent</div>
+    </div>
+    <div class="stat-card fade-in fade-in-delay-2">
+        <div class="stat-icon yellow">📬</div>
+        <div class="stat-value">{{ stats.opened }}</div>
+        <div class="stat-label">Emails Opened</div>
+    </div>
+    <div class="stat-card fade-in fade-in-delay-3">
+        <div class="stat-icon" style="background: rgba(249, 115, 22, 0.12); color: #f97316;">👆</div>
+        <div class="stat-value">{{ stats.clicked }}</div>
+        <div class="stat-label">Links Clicked</div>
+    </div>
+    <div class="stat-card fade-in fade-in-delay-4">
+        <div class="stat-icon red">🔑</div>
+        <div class="stat-value">{{ stats.submitted }}</div>
+        <div class="stat-label">Credentials Captured</div>
+    </div>
+</div>
+
+<!-- Funnel Chart -->
+{% if stats.sent > 0 %}
+<div class="card fade-in" style="margin-bottom: 24px;">
+    <div class="card-header">
+        <h2>📊 Campaign Funnel</h2>
+    </div>
+    <div class="card-body">
+        <div class="chart-container" style="height: 280px;">
+            <canvas id="funnelChart"></canvas>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Targets Table -->
+<div class="card fade-in">
+    <div class="card-header">
+        <h2>🎯 Target Results</h2>
+        <span style="font-size: 13px; color: var(--text-muted);">{{ stats.total }} targets</span>
+    </div>
+    <div class="card-body" style="padding: 0;">
+        {% if campaign.campaign_targets %}
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Target</th>
+                    <th>Email</th>
+                    <th>Status</th>
+                    <th>Email Sent</th>
+                    <th>Opened</th>
+                    <th>Clicked</th>
+                    <th>Submitted</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for ct in campaign.campaign_targets %}
+                <tr>
+                    <td style="color: var(--text-primary); font-weight: 500;">
+                        {{ ct.target.first_name }} {{ ct.target.last_name }}
+                    </td>
+                    <td>{{ ct.target.email }}</td>
+                    <td>
+                        {% if ct.credentials_submitted_at %}
+                            <span class="badge badge-danger">🔑 SUBMITTED</span>
+                        {% elif ct.link_clicked_at %}
+                            <span class="badge badge-paused">👆 CLICKED</span>
+                        {% elif ct.email_opened_at %}
+                            <span class="badge badge-active">📬 OPENED</span>
+                        {% elif ct.email_sent_at %}
+                            <span class="badge badge-completed">📧 SENT</span>
+                        {% else %}
+                            <span class="badge badge-draft">⏳ PENDING</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ ct.email_sent_at.strftime('%H:%M:%S') if ct.email_sent_at else '—' }}</td>
+                    <td>{{ ct.email_opened_at.strftime('%H:%M:%S') if ct.email_opened_at else '—' }}</td>
+                    <td>{{ ct.link_clicked_at.strftime('%H:%M:%S') if ct.link_clicked_at else '—' }}</td>
+                    <td>{{ ct.credentials_submitted_at.strftime('%H:%M:%S') if ct.credentials_submitted_at else '—' }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div class="empty-state">
+            <div class="empty-icon">🎯</div>
+            <h3>No targets assigned</h3>
+            <p>Assign a target group when creating the campaign.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Captured Credentials -->
+{% set all_creds = [] %}
+{% for ct in campaign.campaign_targets %}
+    {% for cred in ct.credentials %}
+        {% if all_creds.append({'target': ct.target, 'credential': cred}) %}{% endif %}
+    {% endfor %}
+{% endfor %}
+
+{% if all_creds %}
+<div class="card fade-in" style="margin-top: 24px;">
+    <div class="card-header">
+        <h2>🔑 Captured Credentials</h2>
+        <span class="badge badge-danger">{{ all_creds | length }} captured</span>
+    </div>
+    <div class="card-body" style="padding: 0;">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Target</th>
+                    <th>Username Entered</th>
+                    <th>Password Entered</th>
+                    <th>IP Address</th>
+                    <th>Captured At</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in all_creds %}
+                <tr>
+                    <td>{{ item.target.email }}</td>
+                    <td style="font-family: monospace; color: var(--warning);">{{ item.credential.username }}</td>
+                    <td style="font-family: monospace; color: var(--danger);">{{ item.credential.password }}</td>
+                    <td>{{ item.credential.ip_address }}</td>
+                    <td>{{ item.credential.captured_at.strftime('%b %d, %H:%M:%S') }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+{% if campaign.stats.sent > 0 %}
+<script>
+const ctx = document.getElementById('funnelChart');
+if (ctx) {
+    new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: ['Emails Sent', 'Emails Opened', 'Links Clicked', 'Credentials Submitted'],
+            datasets: [{
+                data: [{{ campaign.stats.sent }}, {{ campaign.stats.opened }}, {{ campaign.stats.clicked }}, {{ campaign.stats.submitted }}],
+                backgroundColor: [
+                    'rgba(59, 130, 246, 0.8)',
+                    'rgba(245, 158, 11, 0.8)',
+                    'rgba(249, 115, 22, 0.8)',
+                    'rgba(239, 68, 68, 0.8)'
+                ],
+                borderColor: [
+                    'rgb(59, 130, 246)',
+                    'rgb(245, 158, 11)',
+                    'rgb(249, 115, 22)',
+                    'rgb(239, 68, 68)'
+                ],
+                borderWidth: 2,
+                borderRadius: 8,
+                barPercentage: 0.6
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: { color: '#94a3b8', stepSize: 1 },
+                    grid: { color: 'rgba(30, 41, 59, 0.5)' }
+                },
+                x: {
+                    ticks: { color: '#94a3b8' },
+                    grid: { display: false }
+                }
+            }
+        }
+    });
+}
+</script>
+{% endif %}
+{% endblock %}
+

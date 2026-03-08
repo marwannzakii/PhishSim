@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block title %}Targets{% endblock %}
+{% block topbar_title %}Target Groups{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>🎯 Target Groups</h1>
+        <p class="page-subtitle">Manage groups of phishing simulation targets</p>
+    </div>
+    <form method="POST" action="{{ url_for('targets.create_group') }}" style="display: flex; gap: 8px;">
+        <input type="text" name="name" class="form-control" style="width: 200px;" placeholder="New group name..." required>
+        <button type="submit" class="btn btn-primary">+ Create Group</button>
+    </form>
+</div>
+
+<div class="card">
+    <div class="card-body" style="padding: 0;">
+        {% if groups %}
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Targets</th>
+                    <th>Created</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for group in groups %}
+                <tr>
+                    <td style="color: var(--text-primary); font-weight: 600;">{{ group.name }}</td>
+                    <td>{{ group.targets | length }} targets</td>
+                    <td>{{ group.created_at.strftime('%b %d, %Y') }}</td>
+                    <td>
+                        <div class="actions-row">
+                            <a href="{{ url_for('targets.view_group', group_id=group.id) }}" class="btn btn-secondary btn-sm">Manage</a>
+                            <form method="POST" action="{{ url_for('targets.delete_group', group_id=group.id) }}" style="display:inline;" onsubmit="return confirm('Delete this group and all targets?')">
+                                <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div class="empty-state">
+            <div class="empty-icon">🎯</div>
+            <h3>No target groups yet</h3>
+            <p>Create a group and add targets to begin simulations.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

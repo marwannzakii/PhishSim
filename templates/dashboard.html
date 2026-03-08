@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard{% endblock %}
+{% block topbar_title %}Dashboard{% endblock %}
+
+{% block content %}
+<!-- Stats -->
+<div class="stats-grid">
+    <div class="stat-card fade-in fade-in-delay-1">
+        <div class="stat-icon purple">🚀</div>
+        <div class="stat-value">{{ total_campaigns }}</div>
+        <div class="stat-label">Total Campaigns</div>
+    </div>
+    <div class="stat-card fade-in fade-in-delay-2">
+        <div class="stat-icon blue">📧</div>
+        <div class="stat-value">{{ total_sent }}</div>
+        <div class="stat-label">Emails Sent</div>
+    </div>
+    <div class="stat-card fade-in fade-in-delay-3">
+        <div class="stat-icon yellow">👆</div>
+        <div class="stat-value">{{ total_clicked }}</div>
+        <div class="stat-label">Links Clicked</div>
+    </div>
+    <div class="stat-card fade-in fade-in-delay-4">
+        <div class="stat-icon red">🔑</div>
+        <div class="stat-value">{{ total_submitted }}</div>
+        <div class="stat-label">Credentials Captured</div>
+    </div>
+</div>
+
+<!-- Funnel visualization -->
+{% if total_sent > 0 %}
+<div class="card fade-in" style="margin-bottom: 24px;">
+    <div class="card-header">
+        <h2>📈 Overall Phishing Funnel</h2>
+    </div>
+    <div class="card-body">
+        <div class="funnel-bar">
+            <div class="funnel-segment sent" style="width: 100%;">
+                Sent: {{ total_sent }}
+            </div>
+            {% if total_sent > 0 %}
+            <div class="funnel-segment opened" style="width: {{ (total_opened / total_sent * 100) | int }}%;">
+                {% if total_opened > 0 %}Opened: {{ total_opened }}{% endif %}
+            </div>
+            <div class="funnel-segment clicked" style="width: {{ (total_clicked / total_sent * 100) | int }}%;">
+                {% if total_clicked > 0 %}Clicked: {{ total_clicked }}{% endif %}
+            </div>
+            <div class="funnel-segment submitted" style="width: {{ (total_submitted / total_sent * 100) | int }}%;">
+                {% if total_submitted > 0 %}Submitted: {{ total_submitted }}{% endif %}
+            </div>
+            {% endif %}
+        </div>
+        <div style="display: flex; justify-content: space-around; margin-top: 12px; font-size: 13px; color: var(--text-muted);">
+            <span>📧 Sent: {{ total_sent }}</span>
+            <span>📬 Opened: {{ total_opened }} ({{ ((total_opened / total_sent * 100) if total_sent > 0 else 0) | round(1) }}%)</span>
+            <span>👆 Clicked: {{ total_clicked }} ({{ ((total_clicked / total_sent * 100) if total_sent > 0 else 0) | round(1) }}%)</span>
+            <span>🔑 Submitted: {{ total_submitted }} ({{ ((total_submitted / total_sent * 100) if total_sent > 0 else 0) | round(1) }}%)</span>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Recent Campaigns -->
+<div class="card fade-in">
+    <div class="card-header">
+        <h2>📋 Recent Campaigns</h2>
+        <a href="{{ url_for('campaigns.create_campaign') }}" class="btn btn-primary btn-sm">+ New Campaign</a>
+    </div>
+    <div class="card-body" style="padding: 0;">
+        {% if campaigns %}
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Status</th>
+                    <th>Targets</th>
+                    <th>Sent</th>
+                    <th>Opened</th>
+                    <th>Clicked</th>
+                    <th>Submitted</th>
+                    <th>Created</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for campaign in campaigns[:10] %}
+                <tr style="cursor: pointer;" onclick="window.location='{{ url_for('campaigns.view_campaign', campaign_id=campaign.id) }}'">
+                    <td style="color: var(--text-primary); font-weight: 600;">{{ campaign.name }}</td>
+                    <td>
+                        <span class="badge badge-{{ campaign.status }}">{{ campaign.status | upper }}</span>
+                    </td>
+                    <td>{{ campaign.stats.total }}</td>
+                    <td>{{ campaign.stats.sent }}</td>
+                    <td>{{ campaign.stats.opened }}</td>
+                    <td>{{ campaign.stats.clicked }}</td>
+                    <td>{{ campaign.stats.submitted }}</td>
+                    <td>{{ campaign.created_at.strftime('%b %d, %Y') }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div class="empty-state">
+            <div class="empty-icon">🚀</div>
+            <h3>No campaigns yet</h3>
+            <p>Create your first phishing simulation campaign to get started.</p>
+            <a href="{{ url_for('campaigns.create_campaign') }}" class="btn btn-primary">Create Campaign</a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
